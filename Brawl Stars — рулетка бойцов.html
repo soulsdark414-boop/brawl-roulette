@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17152b">
+<title>Brawl Stars — рулетка бойцов</title>
+<meta name="claude:search" content="Фанатская рулетка бойцов Brawl Stars: крутите колесо, чтобы выбрать следующего бойца. Можно исключать бойцов, искать по имени и смотреть список выбывших. Тёмная тема с цветным колесом.">
+<style>
+:root{color-scheme:dark;--bg:#11101d;--panel:#201e33;--panel2:#292640;--gold:#ffd45b;--pink:#ff5e91;--muted:#aaa7c1;--line:#3a3654}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#38305d 0,#17152b 42%,#100f1b 100%);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(1120px,100%);margin:auto;padding:22px 16px 42px}.top{text-align:center;margin-bottom:18px}.top .tag{color:var(--gold);font-weight:900;letter-spacing:2px;font-size:12px}.top h1{font-size:clamp(25px,5vw,42px);margin:5px 0}.top p{color:var(--muted);margin:0}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(290px,.85fr);gap:18px;align-items:start}
+.panel{background:linear-gradient(160deg,#26233d,#1b192d);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 12px 35px #0005}
+.wheel-wrap{position:relative;width:min(100%,650px);margin:auto;aspect-ratio:1}.wheel-wrap canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 15px #0007)}
+.pointer{position:absolute;z-index:2;left:50%;top:-2px;transform:translateX(-50%);width:0;height:0;border-left:19px solid transparent;border-right:19px solid transparent;border-top:39px solid #fff;filter:drop-shadow(0 3px 3px #0009)}
+.spin{width:100%;border:0;border-radius:15px;padding:16px;background:linear-gradient(90deg,#ffbd35,#ffdf69);color:#302044;font-size:19px;font-weight:1000;margin-top:12px;cursor:pointer;box-shadow:0 5px 0 #b8791d}
+.spin:disabled{opacity:.5;cursor:not-allowed}.result{text-align:center;min-height:34px;margin:12px 0 0;font-weight:900;color:var(--gold);font-size:20px}
+h2{font-size:18px;margin:0 0 12px}.stats{display:flex;gap:8px;margin-bottom:12px}.stat{flex:1;background:#171528;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--gold)}.stat span{font-size:11px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.btn{border:1px solid #514b70;background:#302c49;color:#fff;padding:9px 12px;border-radius:10px;font-weight:750;cursor:pointer}.btn:hover{filter:brightness(1.15)}.btn.danger{border-color:#87415e;background:#51283e}
+.search{width:100%;padding:12px 13px;border-radius:11px;border:1px solid #514b70;background:#151426;color:white;font-size:15px;outline:none}
+.list{max-height:300px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;margin-top:10px;padding:5px;border-radius:12px;background:#171528}
+.person{display:flex;align-items:center;gap:9px;padding:8px 7px;border-bottom:1px solid #ffffff0b;font-size:14px}.person:last-child{border:0}.person input{width:18px;height:18px;accent-color:#ffc94b;flex-shrink:0}.person.excluded{color:#8e8aa5}.person.excluded .name{text-decoration:line-through}.section-label{font-size:11px;font-weight:900;letter-spacing:1px;color:var(--gold);padding:9px 7px 4px}.section-label.off{color:#aaa7c1}
+.eliminated{display:flex;flex-wrap:wrap;gap:7px;min-height:38px}.chip{padding:7px 10px;background:#38243a;border:1px solid #76425e;border-radius:999px;font-size:13px}.empty{color:var(--muted);font-size:13px}
+@media(max-width:800px){main{padding:16px 12px 30px}.layout{grid-template-columns:1fr}.panel{padding:13px}.wheel-wrap{width:min(100%,520px)}.list{max-height:260px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="tag">BRAWL STARS</div><h1>Рулетка бойцов</h1><p>Крути колесо и выбирай следующего бойца</p></header>
+<div class="layout">
+<section class="panel">
+  <div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="1000" height="1000"></canvas></div>
+  <button class="spin" id="spin">КРУТИТЬ РУЛЕТКУ</button>
+  <div class="result" id="result">Кто выпадет?</div>
+</section>
+<section class="panel">
+  <h2>Настройки бойцов</h2>
+  <div class="stats"><div class="stat"><b id="activeCount">0</b><span>В колесе</span></div><div class="stat"><b id="excludedCount">0</b><span>Исключено</span></div><div class="stat"><b id="leftCount">0</b><span>Выбыли</span></div></div>
+  <input class="search" id="search" placeholder="Поиск бойца..." autocomplete="off">
+  <div class="actions"><button class="btn" id="all">Выбрать всех</button><button class="btn" id="none">Снять все</button><button class="btn danger" id="reset">Полный сброс</button></div>
+  <div class="list" id="fighterList"></div>
+  <h2 style="margin-top:18px">Выбывшие бойцы</h2>
+  <div class="eliminated" id="eliminated"><span class="empty">Пока никто не выбыл</span></div>
+</section>
+</div>
+</main>
+<script>
+const original = ["Шелли","Нита","Кольт","Булл","Брок","Эль Примо","Барли","Поко","Роза","Джесси","Динамайк","Рико","Дэррил","Пенни","Карл","Тик","8-БИТ","Джеки","Гас","Бо","Пайпер","Пэм","Фрэнк","Биби","Эмз","Беа","Гейл","Нани","Колетт","Эдгар","Сту","Белль","Грифф","Эш","Лола","Гром","Бонни","Сэм","Мэнди","Мэйси","Хэнк","Перл","Ларри и Лори","Анджело","Берри","Шейд","Мипл","Транк","Болт","Мортис","Тара","Джин","Макс","Мистер П","Спраут","Лу","Байрон","Рафс","Сквик","Базз","Фэнг","Ив","Джанет","Отис","Бастер","Грей","Р-Т","Виллоу","Даг","Чак","Чарли","Мико","Мелоди","Лили","Клэнси","Мо","Джу-Джу","Олли","Финкс","Луми","Джей-Ён","Алли","Мина","Зигги","Джиджи","Глоуи","Найя","Дэмиан","Старр Нова","Венди","Космо","Винс","Рей","Руби","Спайк","Ворон","Леон","Сэнди","Сёрдж","Эмбер","Мэг","Честер","Корделиус","Кит","Драко","Кэндзи","Пирс","Нори","Громовые лягушки","Кейз","Сириус"];
+let excluded = new Set(), eliminated = [], rotation = 0, spinning = false;
+const canvas=document.getElementById('wheel'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
+const colors=['#f7bd42','#ec6381','#55c7c2','#9275dc','#f08c49','#5b9ee8','#d46cbb','#8abf55'];
+function active(){return original.filter(n=>!excluded.has(n)&&!eliminated.includes(n))}
+function draw(){
+ const names=active(),N=names.length,c=500,r=470;ctx.clearRect(0,0,1000,1000);
+ if(!N){ctx.beginPath();ctx.arc(c,c,r,0,Math.PI*2);ctx.fillStyle='#35314d';ctx.fill();ctx.fillStyle='white';ctx.font='bold 34px sans-serif';ctx.textAlign='center';ctx.fillText('Нет бойцов',c,c);return}
+ const step=Math.PI*2/N,start=-Math.PI/2+rotation;
+ names.forEach((name,i)=>{const a=start+i*step,b=a+step;ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,a,b);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle='#201c37';ctx.lineWidth=4;ctx.stroke();
+ ctx.save();ctx.translate(c,c);ctx.rotate(a+step/2);ctx.textAlign='right';ctx.fillStyle='#21172c';let fs=N>55?13:N>35?16:N>20?20:25;ctx.font=`900 ${fs}px system-ui`;let label=name.length>17?name.slice(0,16)+'…':name;ctx.fillText(label,r-20,fs*.35);ctx.restore()});
+ ctx.beginPath();ctx.arc(c,c,45,0,Math.PI*2);ctx.fillStyle='#fff0b0';ctx.fill();ctx.strokeStyle='#342747';ctx.lineWidth=8;ctx.stroke();
+}
+function renderList(){
+ const q=$('search').value.trim().toLocaleLowerCase('ru'),box=$('fighterList');
+ const on=original.filter(n=>!excluded.has(n)),off=original.filter(n=>excluded.has(n));
+ const rows=(arr,isOff)=>arr.filter(n=>n.toLocaleLowerCase('ru').includes(q)).map(n=>`<label class="person ${isOff?'excluded':''}"><input type="checkbox" data-name="${n.replaceAll('"','&quot;')}" ${isOff?'':'checked'}><span class="name">${n}</span></label>`).join('');
+ box.innerHTML=`<div class="section-label">В КОЛЕСЕ</div>${rows(on,false)||'<div class="empty">Нет совпадений</div>'}<div class="section-label off">ИСКЛЮЧЁННЫЕ — ВНИЗУ</div>${rows(off,true)||'<div class="empty">Нет исключённых</div>'}`;
+ box.querySelectorAll('input').forEach(el=>el.addEventListener('change',()=>{const n=el.dataset.name;el.checked?excluded.delete(n):excluded.add(n);render()}));
+ $('activeCount').textContent=active().length;$('excludedCount').textContent=excluded.size;$('leftCount').textContent=eliminated.length;
+ $('eliminated').innerHTML=eliminated.length?eliminated.map(n=>`<span class="chip">${n}</span>`).join(''):'<span class="empty">Пока никто не выбыл</span>';
+}
+function lock(){document.querySelectorAll('#fighterList input,#all,#none,#reset,#search').forEach(e=>e.disabled=spinning)}
+function render(){const t=$('fighterList').scrollTop;renderList();$('fighterList').scrollTop=t;lock();draw();$('spin').disabled=spinning||active().length===0}
+function spin(){
+ const names=active();if(spinning||!names.length)return;spinning=true;$('spin').disabled=true;$('result').textContent='Крутим...';lock();
+ const winner=names[Math.floor(Math.random()*names.length)],idx=names.indexOf(winner),step=2*Math.PI/names.length;
+ // Указатель сверху; выбранный сектор останавливается ровно под ним.
+ const target=((-(idx+.5)*step)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+ const start=rotation,extra=Math.PI*2*(6+Math.floor(Math.random()*3));
+ const delta=extra+((target-start%(Math.PI*2)+Math.PI*2)%(Math.PI*2));
+ const t0=performance.now(),duration=5200;
+ function frame(now){let p=Math.min(1,(now-t0)/duration),ease=1-Math.pow(1-p,5);rotation=start+delta*ease;draw();if(p<1)requestAnimationFrame(frame);else{rotation=target;eliminated.push(winner);spinning=false;$('result').textContent='Выпал: '+winner;render()}}
+ requestAnimationFrame(frame);
+}
+$('spin').addEventListener('click',spin);
+$('search').addEventListener('input',renderList);
+$('all').addEventListener('click',()=>{excluded.clear();render()});
+$('none').addEventListener('click',()=>{original.forEach(n=>excluded.add(n));render()});
+$('reset').addEventListener('click',()=>{if(spinning)return;excluded.clear();eliminated=[];rotation=0;$('result').textContent='Кто выпадет?';$('search').value='';render()});
+render();
+</script>
+</body></html>
