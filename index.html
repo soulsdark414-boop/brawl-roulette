@@ -23,6 +23,28 @@ h2{font-size:18px;margin:0 0 12px}.stats{display:flex;gap:8px;margin-bottom:12px
 .person{display:flex;align-items:center;gap:9px;padding:8px 7px;border-bottom:1px solid #ffffff0b;font-size:14px}.person:last-child{border:0}.person input{width:18px;height:18px;accent-color:#ffc94b;flex-shrink:0}.person.excluded{color:#8e8aa5}.person.excluded .name{text-decoration:line-through}.section-label{font-size:11px;font-weight:900;letter-spacing:1px;color:var(--gold);padding:9px 7px 4px}.section-label.off{color:#aaa7c1}
 .eliminated{display:flex;flex-wrap:wrap;gap:7px;min-height:38px}.chip{padding:7px 10px;background:#38243a;border:1px solid #76425e;border-radius:999px;font-size:13px}.empty{color:var(--muted);font-size:13px}
 @media(max-width:800px){main{padding:16px 12px 30px}.layout{grid-template-columns:1fr}.panel{padding:13px}.wheel-wrap{width:min(100%,520px)}.list{max-height:260px}}
+
+/* новый стиль */
+:root{--line:#ffffff1f;--muted:#c3bde8}
+body{background:radial-gradient(circle at 12% 8%,#7b2ff755 0,transparent 38%),radial-gradient(circle at 90% 20%,#ff2e8844 0,transparent 36%),radial-gradient(circle at 50% 100%,#00c2ff33 0,transparent 45%),#0d0a1f;background-attachment:fixed}
+.top .tag{display:inline-block;padding:6px 14px;border-radius:99px;background:#ffd45b1a;border:1px solid #ffd45b66}
+.top h1{text-transform:uppercase;font-weight:1000;letter-spacing:1px;margin:10px 0 6px;background:linear-gradient(90deg,#ffe66d,#ff8a3d,#ff4f9a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #0007)}
+.panel{background:linear-gradient(160deg,#ffffff14,#ffffff08);backdrop-filter:blur(14px);border-radius:26px;box-shadow:0 20px 50px #0008,inset 0 1px 0 #ffffff26}
+.wheel-wrap{padding:12px;border-radius:50%;background:conic-gradient(#ffd45b,#ff5e91,#8b5cf6,#22d3ee,#ffd45b);box-shadow:0 0 45px #a855f780}
+.wheel-wrap canvas{border-radius:50%;background:#1b1535;filter:none}
+.pointer{top:-6px;border-left-width:22px;border-right-width:22px;border-top:48px solid #ffe66d;transform-origin:50% 0}
+.pointer.tick{animation:tick .09s ease-out}
+@keyframes tick{50%{transform:translateX(-50%) rotate(-18deg)}}
+.spin{margin-top:22px;text-transform:uppercase;letter-spacing:1px;background:linear-gradient(180deg,#ffe66d,#ff9f2e);box-shadow:0 6px 0 #a85512,0 12px 28px #ff9f2e66}
+.spin:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #a85512}
+.result{font-size:24px;text-shadow:0 0 18px #ffd45b88}
+.result.win{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+.btn,.stat,.search,.list,.chip{border-color:#ffffff1f}
+.btn,.stat{background:#ffffff12}.search,.list{background:#0b081c99}
+.btn.danger{background:#ff2e6633;border-color:#ff5e9188}
+.search:focus{border-color:#ffd45b;box-shadow:0 0 0 3px #ffd45b33}
+.sound{display:block;margin:10px auto 0}
 </style>
 </head>
 <body>
@@ -32,7 +54,8 @@ h2{font-size:18px;margin:0 0 12px}.stats{display:flex;gap:8px;margin-bottom:12px
 <section class="panel">
   <div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="1000" height="1000"></canvas></div>
   <button class="spin" id="spin">КРУТИТЬ РУЛЕТКУ</button>
-  <div class="result" id="result">Кто выпадет?</div>
+  <div class="result" id="result" aria-live="polite">Кто выпадет?</div>
+  <button class="btn sound" id="sound">🔊 Звук включён</button>
 </section>
 <section class="panel">
   <h2>Настройки бойцов</h2>
@@ -49,7 +72,16 @@ h2{font-size:18px;margin:0 0 12px}.stats{display:flex;gap:8px;margin-bottom:12px
 const original = ["Шелли","Нита","Кольт","Булл","Брок","Эль Примо","Барли","Поко","Роза","Джесси","Динамайк","Рико","Дэррил","Пенни","Карл","Тик","8-БИТ","Джеки","Гас","Бо","Пайпер","Пэм","Фрэнк","Биби","Эмз","Беа","Гейл","Нани","Колетт","Эдгар","Сту","Белль","Грифф","Эш","Лола","Гром","Бонни","Сэм","Мэнди","Мэйси","Хэнк","Перл","Ларри и Лори","Анджело","Берри","Шейд","Мипл","Транк","Болт","Мортис","Тара","Джин","Макс","Мистер П","Спраут","Лу","Байрон","Рафс","Сквик","Базз","Фэнг","Ив","Джанет","Отис","Бастер","Грей","Р-Т","Виллоу","Даг","Чак","Чарли","Мико","Мелоди","Лили","Клэнси","Мо","Джу-Джу","Олли","Финкс","Луми","Джей-Ён","Алли","Мина","Зигги","Джиджи","Глоуи","Найя","Дэмиан","Старр Нова","Венди","Космо","Винс","Рей","Руби","Спайк","Ворон","Леон","Сэнди","Сёрдж","Эмбер","Мэг","Честер","Корделиус","Кит","Драко","Кэндзи","Пирс","Нори","Громовые лягушки","Кейз","Сириус"];
 let excluded = new Set(), eliminated = [], rotation = 0, spinning = false;
 const canvas=document.getElementById('wheel'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
-const colors=['#f7bd42','#ec6381','#55c7c2','#9275dc','#f08c49','#5b9ee8','#d46cbb','#8abf55'];
+const colors=['#ffd23f','#ff5d8f','#2ee6d6','#a97bff','#ff914d','#4db8ff','#f471d9','#9be15d'];
+let audio=null,soundOn=true;
+function initAudio(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!audio)audio=new A();if(audio.state!=='running')audio.resume()}
+function beep(freq,dur,vol,type='triangle',delay=0){
+ if(!soundOn||!audio)return;const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();
+ o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur);
+}
+function tick(){beep(900,.045,.25,'square');const p=document.querySelector('.pointer');p.classList.remove('tick');void p.offsetWidth;p.classList.add('tick')}
+function fanfare(){[523,659,784,1047].forEach((f,i)=>beep(f,i===3?.6:.18,.25,'triangle',i*.12))}
 function active(){return original.filter(n=>!excluded.has(n)&&!eliminated.includes(n))}
 function draw(){
  const names=active(),N=names.length,c=500,r=470;ctx.clearRect(0,0,1000,1000);
@@ -71,17 +103,18 @@ function renderList(){
 function lock(){document.querySelectorAll('#fighterList input,#all,#none,#reset,#search').forEach(e=>e.disabled=spinning)}
 function render(){const t=$('fighterList').scrollTop;renderList();$('fighterList').scrollTop=t;lock();draw();$('spin').disabled=spinning||active().length===0}
 function spin(){
- const names=active();if(spinning||!names.length)return;spinning=true;$('spin').disabled=true;$('result').textContent='Крутим...';lock();
+ const names=active();if(spinning||!names.length)return;spinning=true;initAudio();$('result').classList.remove('win');$('spin').disabled=true;$('result').textContent='Крутим...';lock();
  const winner=names[Math.floor(Math.random()*names.length)],idx=names.indexOf(winner),step=2*Math.PI/names.length;
  // Указатель сверху; выбранный сектор останавливается ровно под ним.
  const target=((-(idx+.5)*step)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
  const start=rotation,extra=Math.PI*2*(6+Math.floor(Math.random()*3));
  const delta=extra+((target-start%(Math.PI*2)+Math.PI*2)%(Math.PI*2));
- const t0=performance.now(),duration=5200;
- function frame(now){let p=Math.min(1,(now-t0)/duration),ease=1-Math.pow(1-p,5);rotation=start+delta*ease;draw();if(p<1)requestAnimationFrame(frame);else{rotation=target;eliminated.push(winner);spinning=false;$('result').textContent='Выпал: '+winner;render()}}
+ const t0=performance.now(),duration=5200;let last=Math.floor(start/step);
+ function frame(now){let p=Math.min(1,(now-t0)/duration),ease=1-Math.pow(1-p,5);rotation=start+delta*ease;draw();const sector=Math.floor(rotation/step);if(sector!==last){last=sector;tick()}if(p<1)requestAnimationFrame(frame);else{rotation=target;eliminated.push(winner);spinning=false;$('result').textContent='Выпал: '+winner;$('result').classList.add('win');fanfare();render()}}
  requestAnimationFrame(frame);
 }
 $('spin').addEventListener('click',spin);
+$('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊 Звук включён':'🔇 Звук выключен'});
 $('search').addEventListener('input',renderList);
 $('all').addEventListener('click',()=>{excluded.clear();render()});
 $('none').addEventListener('click',()=>{original.forEach(n=>excluded.add(n));render()});
